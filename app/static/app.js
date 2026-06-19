@@ -1,5 +1,5 @@
 const state = {
-  eventType: "cpi",
+  eventType: "",
   asset: "SPY",
   window: "7d",
 };
@@ -8,9 +8,20 @@ const eventLabels = {
   cpi: "CPI",
   nfp: "非农 NFP",
   fomc: "FOMC",
-  opex: "三巫日/四巫日",
+  pce: "PCE",
+  gdp: "GDP",
+  jolts: "JOLTS",
+  ism_pmi: "ISM PMI",
+  monthly_opex: "月度 OPEX",
+  quarterly_opex: "季度 OPEX",
   btc_halving: "BTC 减半",
-  holiday: "节假日",
+  deribit_monthly_expiry: "Deribit 月度交割",
+  deribit_quarterly_expiry: "Deribit 季度交割",
+  christmas: "圣诞节",
+  lunar_new_year: "中国农历新年",
+  thanksgiving: "美国感恩节",
+  independence_day: "美国独立日",
+  new_year: "新年",
 };
 
 function $(id) {
@@ -29,40 +40,58 @@ function formatPercent(value) {
 }
 
 function renderMarkdown(markdown) {
-  const safe = String(markdown || "").replace(/[&<>]/g, (ch) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;" }[ch]));
+  const inline = (text) => String(text || "")
+    .replace(/\*\*(.*?)\*\*/g, "<strong>$1</strong>")
+    .replace(/`([^`]+)`/g, "<code>$1</code>");
+  const safe = String(markdown || "")
+    .replace(/[&<>]/g, (ch) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;" }[ch]))
+    .replace(/\r/g, "");
   const lines = safe.split(/\r?\n/);
   let html = "";
-  let inList = false;
+  let listType = "";
+  const closeList = () => {
+    if (listType) {
+      html += `</${listType}>`;
+      listType = "";
+    }
+  };
   for (const line of lines) {
     const trimmed = line.trim();
     if (!trimmed) {
-      if (inList) {
-        html += "</ul>";
-        inList = false;
-      }
+      closeList();
       continue;
     }
-    if (trimmed.startsWith("## ")) {
-      if (inList) {
-        html += "</ul>";
-        inList = false;
-      }
-      html += `<h2>${trimmed.slice(3)}</h2>`;
-    } else if (trimmed.startsWith("- ")) {
-      if (!inList) {
+    if (/^-{3,}$/.test(trimmed)) {
+      closeList();
+      continue;
+    }
+    const heading = trimmed.match(/^(#{1,4})\s+(.+)$/);
+    const unordered = trimmed.match(/^[-*]\s+(.+)$/);
+    const ordered = trimmed.match(/^\d+[.)]\s+(.+)$/);
+    if (heading) {
+      closeList();
+      const level = Math.min(3, Math.max(2, heading[1].length));
+      html += `<h${level}>${inline(heading[2])}</h${level}>`;
+    } else if (unordered) {
+      if (listType !== "ul") {
+        closeList();
         html += "<ul>";
-        inList = true;
+        listType = "ul";
       }
-      html += `<li>${trimmed.slice(2).replace(/\*\*(.*?)\*\*/g, "<strong>$1</strong>")}</li>`;
+      html += `<li>${inline(unordered[1])}</li>`;
+    } else if (ordered) {
+      if (listType !== "ol") {
+        closeList();
+        html += "<ol>";
+        listType = "ol";
+      }
+      html += `<li>${inline(ordered[1])}</li>`;
     } else {
-      if (inList) {
-        html += "</ul>";
-        inList = false;
-      }
-      html += `<p>${trimmed.replace(/\*\*(.*?)\*\*/g, "<strong>$1</strong>")}</p>`;
+      closeList();
+      html += `<p>${inline(trimmed)}</p>`;
     }
   }
-  if (inList) html += "</ul>";
+  closeList();
   return html;
 }
 
@@ -156,11 +185,12 @@ function renderAnalysis(data) {
   $("nextEventName").textContent = event.name || "暂无事件";
   $("nextEventMeta").textContent = event.date ? `${event.date} · ${event.release_time_et} ET · ${event.source}` : "--";
   $("countdownDays").textContent = data.countdown_days ?? "--";
-  $("sampleMeta").textContent = `${eventLabels[data.selected.event_type]} · 样本 ${data.sample_count} 次`;
+  $("sampleMeta").textContent = `${eventLabels[data.selected.event_type] || data.selected.event_type} · 样本 ${data.sample_count} 次`;
 
   $("spotPrice").textContent = `$${formatNumber(data.market.spot, 2)}`;
   $("volSymbol").textContent = data.volatility.symbol;
   $("volNow").textContent = formatNumber(data.volatility.current, 2);
+  $("volMean").textContent = formatNumber(data.volatility.pre_event_mean, 2);
   $("volPercentile").textContent = data.volatility.current_percentile === null ? "--" : `${formatNumber(data.volatility.current_percentile, 1)}%`;
   $("volMeter").style.width = `${Math.max(0, Math.min(100, data.volatility.current_percentile || 0))}%`;
 
@@ -180,12 +210,24 @@ function renderAnalysis(data) {
   $("strategyRegime").textContent = `${strategy.direction_label} · ${strategy.volatility_label}`;
   const plan = strategy.option_plan || {};
   if (plan.legs && plan.legs.length) {
+    const priceText = (leg) => {
+      if (leg.price_coin !== undefined && leg.price_coin !== null) {
+        return `${formatNumber(leg.price_coin, 4)} BTC · ≈$${formatNumber(leg.price_usd, 0)}`;
+      }
+      return leg.price ? `$${formatNumber(leg.price, 2)}` : "--";
+    };
+    const metaText = (leg) => {
+      const items = [];
+      if (leg.iv !== undefined && leg.iv !== null) items.push(`IV ${formatNumber(leg.iv, 1)}%`);
+      if (leg.delta !== undefined && leg.delta !== null) items.push(`Delta ${formatNumber(leg.delta, 2)}`);
+      return items.join(" · ");
+    };
     $("legs").innerHTML = plan.legs.map((leg) => `
       <div class="leg">
         <span class="tag ${leg.action === "BUY" ? "buy" : "sell"}">${leg.action}</span>
-        <strong>${leg.contract || `${leg.type} ${formatNumber(leg.strike, 0)}`}</strong>
-        <span>$${formatNumber(leg.strike, 2)}</span>
-        <span>${leg.price ? `$${formatNumber(leg.price, 2)}` : "--"}</span>
+        <strong>${leg.contract || `${leg.type} ${formatNumber(leg.strike, 0)}`}<small>${metaText(leg)}</small></strong>
+        <span>$${formatNumber(leg.strike, 0)}</span>
+        <span>${priceText(leg)}</span>
       </div>
     `).join("");
   } else {
@@ -198,6 +240,9 @@ function renderAnalysis(data) {
 
 async function loadEvents() {
   const data = await api("/api/events");
+  if (!state.eventType && data.next?.type) {
+    state.eventType = data.next.type;
+  }
   const container = $("eventSelector");
   const categoryOrder = ["宏观类", "市场结构类", "加密货币类", "重大节假日类"];
   const grouped = data.event_defs.reduce((acc, item) => {

@@ -280,6 +280,13 @@ canvas {
   border-right: 4px solid #fff;
 }
 
+.hint {
+  margin-top: 18px;
+  color: var(--muted);
+  font-size: 15px;
+  line-height: 1.65;
+}
+
 .stats-grid {
   display: grid;
   grid-template-columns: repeat(4, minmax(0, 1fr));
@@ -315,7 +322,7 @@ canvas {
 
 .leg {
   display: grid;
-  grid-template-columns: 90px 1fr 110px 110px;
+  grid-template-columns: 90px minmax(280px, 1fr) 120px 220px;
   gap: 14px;
   align-items: center;
   min-height: 58px;
@@ -323,6 +330,16 @@ canvas {
   border: 1px solid var(--line);
   border-radius: 6px;
   background: #0c0f13;
+}
+
+.leg strong {
+  display: grid;
+  gap: 4px;
+}
+
+.leg small {
+  color: var(--muted);
+  font-weight: 500;
 }
 
 .tag {
@@ -355,12 +372,31 @@ canvas {
   font-size: 22px;
 }
 
+.markdown h3 {
+  margin: 16px 0 6px;
+  color: var(--gold-2);
+  font-size: 20px;
+}
+
 .markdown p {
   margin: 8px 0;
 }
 
-.markdown ul {
+.markdown ul, .markdown ol {
   margin: 8px 0 8px 22px;
+  padding-left: 18px;
+}
+
+.markdown li {
+  margin: 8px 0;
+}
+
+.markdown code {
+  color: var(--gold-2);
+  background: #0c0f13;
+  border: 1px solid var(--line);
+  border-radius: 4px;
+  padding: 1px 5px;
 }
 
 .footer {

@@ -4,7 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>冰火岛事件波动率实验室</title>
-  <link rel="stylesheet" href="/static/styles.css?v=2">
+  <link rel="stylesheet" href="/static/styles.css?v=4">
 </head>
 <body>
   <main class="shell">
@@ -96,10 +96,15 @@
           <strong id="volNow">--</strong>
         </div>
         <div class="metric">
+          <span>同类事件前均值</span>
+          <strong id="volMean">--</strong>
+        </div>
+        <div class="metric">
           <span>事件前分位</span>
           <strong id="volPercentile">--</strong>
         </div>
         <div class="meter"><i id="volMeter"></i></div>
+        <p class="hint">事件前分位：将当前波动率与过去同类事件前的波动率样本对比，数值越高表示当前事件前波动率越贵。</p>
       </aside>
     </section>
 
@@ -157,6 +162,6 @@
       </div>
     </footer>
   </main>
-  <script src="/static/app.js?v=2"></script>
+  <script src="/static/app.js?v=5"></script>
 </body>
 </html>

@@ -14,7 +14,12 @@ APP_HOST = "127.0.0.1"
 APP_PORT = 8030
 
 ASSETS = ["SPY", "QQQ", "BTC"]
-EVENT_TYPES = ["cpi", "nfp", "fomc", "opex", "btc_halving", "holiday"]
+EVENT_TYPES = [
+    "cpi", "fomc", "nfp", "pce", "gdp", "jolts", "ism_pmi",
+    "monthly_opex", "quarterly_opex",
+    "btc_halving", "deribit_monthly_expiry", "deribit_quarterly_expiry",
+    "christmas", "lunar_new_year", "thanksgiving", "independence_day", "new_year",
+]
 LLM_ENV_KEYS = ("LLM_BASE_URL", "LLM_API_KEY", "LLM_MODEL")
 
 
@@ -77,4 +82,3 @@ def get_settings() -> Settings:
         llm_model=model,
         llm_enabled=bool(base_url and api_key and model),
     )
-

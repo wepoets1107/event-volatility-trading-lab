@@ -181,6 +181,8 @@ async def analyze_event(event_type: str = "cpi", asset: str = "SPY", window: str
             "symbol": vol_symbol,
             "current": round(current_vol, 3) if current_vol is not None else None,
             "current_percentile": current_percentile,
+            "pre_event_mean": round(mean(pre_vol_values), 3) if pre_vol_values else None,
+            "pre_event_median": round(median(pre_vol_values), 3) if pre_vol_values else None,
             "change_summary": vol_summary,
             "state": volatility,
         },

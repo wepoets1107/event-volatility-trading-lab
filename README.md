@@ -6,10 +6,15 @@ Event Volatility Trading Lab is a local-first, open-source research dashboard fo
 
 ## Features / 功能
 
-- Recurring event calendar: CPI, NFP, FOMC, quarterly OPEX, BTC halving, Christmas and New Year.
+- Recurring event calendar:
+  - Macro: CPI, FOMC, NFP, PCE, GDP, JOLTS, ISM PMI.
+  - Market structure: monthly OPEX and quarterly OPEX / triple witching.
+  - Crypto: BTC halving, Deribit monthly expiry, Deribit quarterly expiry.
+  - Holidays: Christmas, Chinese Lunar New Year, U.S. Thanksgiving, U.S. Independence Day, New Year.
 - Historical event window analysis: `T-1 ~ T+1`, `T-3 ~ T+3`, `T-7 ~ T+7`.
 - Assets: `SPY`, `QQQ`, `BTC`.
 - Volatility lens: `VIX` for US equities and BTC DVOL for BTC.
+- BTC option chain: concrete Deribit contracts, strikes, bid/ask/mark-derived prices, IV and Delta.
 - Strategy matrix:
   - Bullish + cheap vol: `Long Call`
   - Bullish + expensive vol: `Bull Put Spread` or `Bull Call Spread`
@@ -109,4 +114,3 @@ event-volatility-trading-lab/
 - BTC DVOL is best-effort; if the remote endpoint is unavailable, the dashboard still works with price statistics.
 
 本工具仅用于研究和教育，不构成投资建议。历史事件统计不能保证未来重复。P0 版本内置了 CPI、非农和 FOMC 的近年事件日期，后续可以继续扩展为自动抓取官方日历。
-
