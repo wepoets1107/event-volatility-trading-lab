@@ -1,0 +1,163 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>冰火岛事件波动率实验室</title>
+  <link rel="stylesheet" href="/static/styles.css?v=1">
+</head>
+<body>
+  <main class="shell">
+    <header class="topbar">
+      <div>
+        <h1>冰火岛事件波动率实验室</h1>
+        <p>Event Volatility Trading Lab · SPY / QQQ / BTC</p>
+      </div>
+      <div class="status">
+        <span id="modelStatus">模型状态 --</span>
+        <button id="configToggle" class="ghost">模型配置</button>
+      </div>
+    </header>
+
+    <section id="configPanel" class="panel config-panel hidden">
+      <div class="panel-title">
+        <h2>大模型配置</h2>
+        <span>本地保存，不进入开源仓库</span>
+      </div>
+      <div class="config-grid">
+        <label>Base URL<input id="llmBaseUrl" placeholder="https://api.deepseek.com/v1"></label>
+        <label>模型名称<input id="llmModel" placeholder="deepseek-v4-flash"></label>
+        <label>API Key<input id="llmApiKey" type="password" placeholder="sk-..."></label>
+        <button id="saveConfig">保存配置</button>
+      </div>
+      <p id="configMessage" class="muted"></p>
+    </section>
+
+    <section class="hero panel">
+      <div>
+        <span class="eyebrow">Next Event</span>
+        <h2 id="nextEventName">等待生成</h2>
+        <p id="nextEventMeta">选择事件后查看倒计时</p>
+      </div>
+      <div class="countdown">
+        <span id="countdownDays">--</span>
+        <small>天</small>
+      </div>
+    </section>
+
+    <section class="control-grid">
+      <div class="panel selector-panel">
+        <div class="panel-title">
+          <h2>事件选择器</h2>
+          <span>固定周期性事件</span>
+        </div>
+        <div id="eventButtons" class="button-grid"></div>
+      </div>
+
+      <div class="panel selector-panel">
+        <div class="panel-title">
+          <h2>研究对象</h2>
+          <span>价格与波动率</span>
+        </div>
+        <div class="segmented" id="assetButtons">
+          <button data-asset="SPY" class="active">SPY</button>
+          <button data-asset="QQQ">QQQ</button>
+          <button data-asset="BTC">BTC</button>
+        </div>
+        <div class="segmented compact" id="windowButtons">
+          <button data-window="1d">T-1 ~ T+1</button>
+          <button data-window="3d">T-3 ~ T+3</button>
+          <button data-window="7d" class="active">T-7 ~ T+7</button>
+        </div>
+        <button id="refreshButton" class="primary">刷新分析</button>
+      </div>
+    </section>
+
+    <section class="main-grid">
+      <div class="panel chart-panel">
+        <div class="panel-title">
+          <h2>历史事件表现</h2>
+          <span id="sampleMeta">--</span>
+        </div>
+        <canvas id="pathChart" width="1100" height="430"></canvas>
+      </div>
+
+      <aside class="panel anomaly-panel">
+        <div class="panel-title">
+          <h2>当前异常度</h2>
+          <span id="volSymbol">--</span>
+        </div>
+        <div class="metric">
+          <span>现货价格</span>
+          <strong id="spotPrice">--</strong>
+        </div>
+        <div class="metric">
+          <span>波动率当前值</span>
+          <strong id="volNow">--</strong>
+        </div>
+        <div class="metric">
+          <span>事件前分位</span>
+          <strong id="volPercentile">--</strong>
+        </div>
+        <div class="meter"><i id="volMeter"></i></div>
+      </aside>
+    </section>
+
+    <section class="stats-grid">
+      <div class="panel stat-card">
+        <span>SPY 中位涨跌</span>
+        <strong id="spyMedian">--</strong>
+        <small id="spyWin">--</small>
+      </div>
+      <div class="panel stat-card">
+        <span>QQQ 中位涨跌</span>
+        <strong id="qqqMedian">--</strong>
+        <small id="qqqWin">--</small>
+      </div>
+      <div class="panel stat-card">
+        <span>BTC 中位涨跌</span>
+        <strong id="btcMedian">--</strong>
+        <small id="btcWin">--</small>
+      </div>
+      <div class="panel stat-card">
+        <span>波动率变化</span>
+        <strong id="volChange">--</strong>
+        <small id="volSample">--</small>
+      </div>
+    </section>
+
+    <section class="strategy-grid">
+      <div class="panel strategy-panel">
+        <div class="panel-title">
+          <h2>期权策略建议</h2>
+          <span id="strategyRegime">--</span>
+        </div>
+        <h3 id="strategyName">等待生成</h3>
+        <div id="legs" class="legs"></div>
+        <div id="rationale" class="rationale"></div>
+      </div>
+
+      <div class="panel ai-panel">
+        <div class="panel-title">
+          <h2>AI 解读</h2>
+          <span id="aiSource">--</span>
+        </div>
+        <div id="aiText" class="markdown"></div>
+      </div>
+    </section>
+
+    <footer class="footer panel">
+      <div>
+        <strong>开源研究工具</strong>
+        <p>本工具用于研究和教育，不构成投资建议。事件统计基于历史样本，不能保证未来重复。</p>
+      </div>
+      <div>
+        <strong>打赏支持冰火岛社区</strong>
+        <p>EVM Wallet：0x29f091DAA3dfee8100645ee24239bCC3ae174B42</p>
+      </div>
+    </footer>
+  </main>
+  <script src="/static/app.js?v=1"></script>
+</body>
+</html>
+
