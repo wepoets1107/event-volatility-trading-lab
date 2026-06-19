@@ -42,12 +42,12 @@ class MarketEvent:
 
 
 EVENT_DEFS = [
-    EventDef("cpi", "CPI 通胀数据", "CPI", "宏观", "美国 CPI 公布通常影响利率预期、股指和加密风险偏好。"),
-    EventDef("nfp", "非农就业数据", "NFP", "宏观", "非农就业数据通常影响美元、利率预期和风险资产。"),
-    EventDef("fomc", "FOMC 利率决议", "FOMC", "宏观", "美联储利率决议和发布会是跨资产波动率事件。"),
-    EventDef("opex", "三巫日/四巫日", "OPEX", "市场结构", "季度期权、股指期货等集中到期，常伴随仓位再平衡。"),
-    EventDef("btc_halving", "比特币减半", "BTC Halving", "加密", "比特币区块奖励减半，是加密市场长期周期事件。"),
-    EventDef("holiday", "重大节假日", "Holiday", "日历效应", "圣诞和新年前后常出现流动性下降和仓位调整。"),
+    EventDef("cpi", "CPI 通胀数据", "CPI", "宏观类", "美国 CPI 公布通常影响利率预期、股指和加密风险偏好。"),
+    EventDef("fomc", "FOMC 利率决议", "FOMC", "宏观类", "美联储利率决议和发布会是跨资产波动率事件。"),
+    EventDef("nfp", "非农就业数据", "NFP", "宏观类", "非农就业数据通常影响美元、利率预期和风险资产。"),
+    EventDef("opex", "三巫日/四巫日", "OPEX", "市场结构类", "季度期权、股指期货等集中到期，常伴随仓位再平衡。"),
+    EventDef("btc_halving", "比特币减半", "BTC Halving", "加密货币类", "比特币区块奖励减半，是加密市场长期周期事件。"),
+    EventDef("holiday", "重大节假日", "Holiday", "重大节假日类", "圣诞和新年前后常出现流动性下降和仓位调整。"),
 ]
 
 
@@ -142,4 +142,3 @@ def next_event(event_type: str | None = None, today: date | None = None) -> Mark
         if item.date >= current:
             return item
     return None
-

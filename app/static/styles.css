@@ -179,15 +179,38 @@ button.active, .primary {
   padding: 24px;
 }
 
-.button-grid {
+.event-select-grid {
   display: grid;
-  grid-template-columns: repeat(3, minmax(150px, 1fr));
-  gap: 12px;
+  grid-template-columns: repeat(2, minmax(220px, 1fr));
+  gap: 14px;
   margin-top: 18px;
 }
 
-.button-grid button {
-  min-height: 64px;
+.event-select {
+  display: grid;
+  gap: 8px;
+}
+
+.event-select span {
+  color: var(--muted);
+}
+
+.event-select select {
+  width: 100%;
+  height: 54px;
+  border: 1px solid var(--line);
+  border-radius: 6px;
+  padding: 0 42px 0 14px;
+  background: #0c0f13;
+  color: var(--text);
+  font: inherit;
+  font-weight: 700;
+  outline: none;
+}
+
+.event-select select:focus {
+  border-color: rgba(215, 173, 95, 0.8);
+  box-shadow: 0 0 0 3px rgba(215, 173, 95, 0.12);
 }
 
 .segmented {
@@ -350,7 +373,6 @@ canvas {
 
 @media (max-width: 1280px) {
   body { min-width: 1024px; }
-  .button-grid { grid-template-columns: repeat(2, minmax(150px, 1fr)); }
+  .event-select-grid { grid-template-columns: repeat(2, minmax(180px, 1fr)); }
   .stats-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 }
-

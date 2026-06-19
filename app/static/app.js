@@ -198,16 +198,40 @@ function renderAnalysis(data) {
 
 async function loadEvents() {
   const data = await api("/api/events");
-  const container = $("eventButtons");
-  container.innerHTML = data.event_defs.map((item) => `
-    <button data-event="${item.id}" class="${item.id === state.eventType ? "active" : ""}">
-      <strong>${item.short_name}</strong><br><span>${item.category}</span>
-    </button>
-  `).join("");
-  container.querySelectorAll("button").forEach((button) => {
-    button.addEventListener("click", () => {
-      state.eventType = button.dataset.event;
-      container.querySelectorAll("button").forEach((item) => item.classList.toggle("active", item === button));
+  const container = $("eventSelector");
+  const categoryOrder = ["宏观类", "市场结构类", "加密货币类", "重大节假日类"];
+  const grouped = data.event_defs.reduce((acc, item) => {
+    const category = item.category || "其他";
+    if (!acc[category]) acc[category] = [];
+    acc[category].push(item);
+    return acc;
+  }, {});
+  const categories = [
+    ...categoryOrder.filter((category) => grouped[category]),
+    ...Object.keys(grouped).filter((category) => !categoryOrder.includes(category)),
+  ];
+  container.innerHTML = categories.map((category) => {
+    const options = grouped[category].map((item) => `
+      <option value="${item.id}" ${item.id === state.eventType ? "selected" : ""}>${item.short_name} · ${item.name}</option>
+    `).join("");
+    const hasSelected = grouped[category].some((item) => item.id === state.eventType);
+    return `
+      <label class="event-select">
+        <span>${category}</span>
+        <select data-category="${category}">
+          <option value="" ${hasSelected ? "" : "selected"}>请选择事件</option>
+          ${options}
+        </select>
+      </label>
+    `;
+  }).join("");
+  container.querySelectorAll("select").forEach((select) => {
+    select.addEventListener("change", () => {
+      if (!select.value) return;
+      state.eventType = select.value;
+      container.querySelectorAll("select").forEach((item) => {
+        if (item !== select) item.value = "";
+      });
       refresh();
     });
   });
@@ -286,4 +310,3 @@ async function init() {
 }
 
 init();
-
